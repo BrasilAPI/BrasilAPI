@@ -10,6 +10,7 @@ export function getJsonDoc() {
   const files = fs.readdirSync(docsDirectory);
   const tags = [];
   let tagGroups = null;
+  let servers = null;
 
   files.forEach((file) => {
     if (file.split('.').pop() === 'json') {
@@ -32,6 +33,13 @@ export function getJsonDoc() {
       if (content['x-tagGroups']) {
         tagGroups = content['x-tagGroups'];
       }
+
+      // servers é definido apenas em basic_info.json. O merge de arrays do
+      // lodash combina por índice, então um servers em outro arquivo
+      // sobrescreveria a URL base (ex.: removendo o prefixo /api).
+      if (file === 'basic_info.json' && content.servers) {
+        servers = content.servers;
+      }
     }
   });
 
@@ -50,6 +58,10 @@ export function getJsonDoc() {
 
   if (tagGroups) {
     spec['x-tagGroups'] = tagGroups;
+  }
+
+  if (servers) {
+    spec.servers = servers;
   }
 
   return spec;

@@ -20,4 +20,9 @@ describe('spec OpenAPI completa (docs)', () => {
     walk(spec);
     expect(broken).toEqual([]);
   });
+
+  it('servidor da spec inclui o prefixo /api (issue #903)', () => {
+    const spec = getJsonDoc();
+    expect(spec.servers).toEqual([{ url: 'https://brasilapi.com.br/api' }]);
+  });
 });
