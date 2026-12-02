@@ -1,6 +1,7 @@
 // max-age especifica quanto tempo o browser deve manter o valor em cache, em segundos.
 // s-maxage é uma header lida pelo servidor proxy (neste caso, Vercel).
-// stale-while-revalidate indica que o conteúdo da cache pode ser servido como "stale" e revalidado no background
+// stale-while-revalidate indica por quantos segundos o conteúdo "stale" pode ser servido enquanto é revalidado no background
+// stale-if-error indica por quantos segundos o conteúdo "stale" pode ser servido se a revalidação falhar
 //
 // Por que os valores abaixo?
 //
@@ -15,10 +16,11 @@
 //    servisse fotos dos usuários, por exemplo. Além disso teríamos problemas com
 //    stale/out-of-date cache caso alterássemos a implementação da API.
 
-const cache = (time) => (request, response, next) => {
-  const CACHE_CONTROL_HEADER_VALUE = `max-age=0, s-maxage=${time}, stale-while-revalidate, public`;
+export const buildCacheControlHeader = (time) =>
+  `max-age=0, s-maxage=${time}, stale-while-revalidate=${time}, stale-if-error=${time}, public`;
 
-  response.setHeader('Cache-Control', CACHE_CONTROL_HEADER_VALUE);
+const cache = (time) => (request, response, next) => {
+  response.setHeader('Cache-Control', buildCacheControlHeader(time));
 
   next();
 };
