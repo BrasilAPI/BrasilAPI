@@ -33,6 +33,8 @@ async function getCepWithLocation(request, response) {
     response.status(200);
     response.json({ ...cepFromCepPromise, timezoneName, location });
   } catch (error) {
+    response.setHeader('Cache-Control', 'no-store');
+
     if (error.name === 'CepPromiseError') {
       switch (error.type) {
         case 'validation_error':

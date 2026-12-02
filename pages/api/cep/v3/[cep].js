@@ -63,13 +63,12 @@ async function Cep(request, response) {
 
     // se o cep vir inteiro
     if (requestedCep.length >= 8) {
-      response.setHeader('Cache-Control', CACHE_CONTROL_HEADER_VALUE);
-
       const cepResult = await cep(requestedCep, {
         providers,
       });
       const location = await fetchGeocoordinateFromBrazilLocation(cepResult);
 
+      response.setHeader('Cache-Control', CACHE_CONTROL_HEADER_VALUE);
       response.status(200);
       return response.json({ ...cepResult, location });
     }

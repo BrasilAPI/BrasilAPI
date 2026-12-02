@@ -7,6 +7,10 @@ export default function errorHandler(error, request, response) {
     ...error,
   });
 
+  // O middleware de cache roda antes do handler, então a resposta de erro
+  // sairia com o s-maxage da rota e ficaria presa na CDN.
+  response.setHeader('Cache-Control', 'no-store');
+
   if (error instanceof BaseError) {
     const errorResponse = {
       message: error.message,
