@@ -1,10 +1,10 @@
 import app from '@/app';
 import { fetchCep } from '@/services/cep/cep';
+import { buildCacheControlHeader } from '@/middlewares/cache';
 import fetchGeocoordinateFromBrazilLocation from '../../../../lib/fetchGeocoordinateFromBrazilLocation';
 import fetchTimezoneNameFromBrazilLocation from '../../../../lib/fetchTimezoneNameFromBrazilLocation';
 
-const CACHE_CONTROL_HEADER_VALUE =
-  'max-age=0, s-maxage=86400, stale-while-revalidate, public';
+const CACHE_CONTROL_HEADER_VALUE = buildCacheControlHeader(86400);
 
 async function getCepWithLocation(request, response) {
   const requestedCep = request.query.cep;

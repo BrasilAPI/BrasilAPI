@@ -1,8 +1,8 @@
 import microCors from 'micro-cors';
+import { buildCacheControlHeader } from '@/middlewares/cache';
 import { getUniversitiesById } from '../../../../services/universities';
 
-const CACHE_CONTROL_HEADER_VALUE =
-  'max-age=0, s-maxage=86400, stale-while-revalidate';
+const CACHE_CONTROL_HEADER_VALUE = buildCacheControlHeader(86400);
 const cors = microCors();
 
 async function UniversityById(request, response) {

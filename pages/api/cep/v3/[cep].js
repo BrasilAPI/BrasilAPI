@@ -1,6 +1,7 @@
 import cep from 'cep-promise';
 import microCors from 'micro-cors';
 
+import { buildCacheControlHeader } from '@/middlewares/cache';
 import fetchGeocoordinateFromBrazilLocation from '../../../../lib/fetchGeocoordinateFromBrazilLocation';
 import cepRanges from '../../../../public/range.json';
 
@@ -8,8 +9,7 @@ const providers = ['correios', 'viacep', 'widenet', 'correios-alt'];
 
 const tempBlockedIps = [];
 
-const CACHE_CONTROL_HEADER_VALUE =
-  'max-age=0, s-maxage=86400, stale-while-revalidate, public';
+const CACHE_CONTROL_HEADER_VALUE = buildCacheControlHeader(86400);
 const cors = microCors();
 
 const pathToBlock = '/api/cep/v1/52';
