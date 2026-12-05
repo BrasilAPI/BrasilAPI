@@ -384,6 +384,11 @@
           "errors": [
             {
               "name": "ServiceError",
+              "message": "CEP não encontrado na base do OpenCEP.",
+              "service": "open-cep"
+            },
+            {
+              "name": "ServiceError",
               "message": "CEP INVÁLIDO",
               "service": "correios"
             },
