@@ -186,9 +186,10 @@ describe('/api/cep/v1/{cep} - Tratamento de Erros', () => {
     const data = response.data;
 
     expect(response.status).toBe(404);
-    expect(data.errors).toHaveLength(4);
+    expect(data.errors).toHaveLength(5);
 
     const expectedMessages = {
+      'open-cep': 'CEP não encontrado na base do OpenCEP.',
       correios: 'CEP INVÁLIDO',
       viacep: 'CEP não encontrado na base do ViaCEP.',
       widenet: 'CEP não encontrado',

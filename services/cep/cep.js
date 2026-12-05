@@ -71,6 +71,20 @@ async function updateOpenCep(cep) {
   }
 }
 
+// O OpenCEP é servido de um bucket: CEP que ainda não está no cache volta 403
+function openCepServiceError(error) {
+  const status = error.response?.status;
+  let message = 'Erro ao se conectar com o serviço OpenCEP.';
+
+  if (status === 403 || status === 404) {
+    message = 'CEP não encontrado na base do OpenCEP.';
+  } else if (error.code === 'ECONNABORTED') {
+    message = 'Tempo de resposta do OpenCEP esgotado.';
+  }
+
+  return { name: 'ServiceError', message, service: 'open-cep' };
+}
+
 class CepPromiseError extends Error {
   constructor({ message, type, errors } = {}) {
     super();
@@ -104,16 +118,28 @@ export async function fetchCep(cep) {
       timeout: 5000,
     });
 
-  return fetchOpenCep(cleanCep).catch(() =>
-    fetchCepPromise().then((data) => {
-      updateOpenCep(cleanCep);
-      return {
-        ...data,
-        ibge: {
-          city: null,
-          state: getStateIbgeCode(data.state),
-        },
-      };
-    })
+  return fetchOpenCep(cleanCep).catch((openCepError) =>
+    fetchCepPromise()
+      .then((data) => {
+        updateOpenCep(cleanCep);
+        return {
+          ...data,
+          ibge: {
+            city: null,
+            state: getStateIbgeCode(data.state),
+          },
+        };
+      })
+      .catch((error) => {
+        if (error.type !== 'service_error') {
+          throw error;
+        }
+
+        throw new CepPromiseError({
+          message: error.message,
+          type: error.type,
+          errors: [openCepServiceError(openCepError), ...(error.errors || [])],
+        });
+      })
   );
 }
