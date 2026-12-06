@@ -14,11 +14,11 @@ async function Universities(request, response) {
 
     response.json(universities);
   } catch (error) {
-    response.status(500);
+    response.status(error.status || 500);
 
     response.json({
       message: error.message || 'Erro interno do servidor',
-      type: 'internal_error',
+      type: error.type || 'internal_error',
       name: error.name || 'InternalServerError',
     });
   }

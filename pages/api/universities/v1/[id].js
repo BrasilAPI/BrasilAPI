@@ -21,11 +21,11 @@ async function UniversityById(request, response) {
     response.setHeader('Cache-Control', CACHE_CONTROL_HEADER_VALUE);
     return response.status(200).json(university);
   } catch (error) {
-    response.status(500);
+    response.status(error.status || 500);
 
     response.json({
       message: error.message || 'Erro interno do servidor',
-      type: 'internal_error',
+      type: error.type || 'internal_error',
       name: error.name || 'InternalServerError',
     });
   }
