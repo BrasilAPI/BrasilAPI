@@ -33,6 +33,18 @@ Dado a isso, este projeto experimental tem como objetivo centralizar e disponibi
 ## Documentação
 Caso deseje saber mais sobre os detalhes das integrações consulte nossa [documentação](https://brasilapi.com.br/docs) OpenAPI.
 
+### Erro 403 com `x-vercel-mitigated: deny` em requisições automatizadas
+
+Se uma consulta a um endpoint como `/api/cnpj/v1` retornar HTTP 403 e o cabeçalho `x-vercel-mitigated: deny`, a requisição pode ter sido bloqueada pela proteção de bot da Vercel antes de chegar à aplicação. Isso não significa que o CNPJ seja inválido nem que a regra de negócio do endpoint tenha rejeitado a consulta.
+
+Clientes Node.js, Python e outras linguagens podem definir um `User-Agent` descritivo para a aplicação, em vez de usar o identificador padrão do runtime, e reduzir a frequência das consultas. Por exemplo:
+
+```text
+meu-app/1.0 (contato: administrador@example.com)
+```
+
+A alteração do `User-Agent` é uma orientação para clientes e não garante sucesso: as regras da plataforma podem mudar. Para uso em alto volume, prefira coordenar a carga com os mantenedores e respeitar os termos de uso abaixo. O firewall da aplicação não implementa bloqueio por `User-Agent`.
+
 ## Como contribuir
 Através do [Next.js](https://nextjs.org/?utm_source=brasilapi), um framework utilizado por empresas como Marvel, Twitch, Nike, Hulu, TypeForm, Nubank, Ferrari, TikTok, Square Enix, entre outras, estamos construindo a página de apresentação do projeto e, por ser um framework híbrido, ele possibilita a construção e deploy de APIs com o mínimo de configuração possível em uma infraestrutura autoescalável da [Vercel](https://vercel.com/?utm_source=brasilapi), a mesma que conta com recursos sensacionais como a [Vercel Smart CDN](https://vercel.co/smart-cdn/?utm_source=brasilapi).
 
