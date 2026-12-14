@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 
-import axios from 'axios';
+import axios from '@/lib/http/client';
 
 import { validResponseV2, invalidResponse } from './helpers/ddd';
 

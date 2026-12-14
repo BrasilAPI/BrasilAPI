@@ -1,4 +1,4 @@
-import axios from 'axios';
+import axios from '@/lib/http/client';
 import { describe, expect, it } from 'vitest';
 import { getUfEstimatePopulationByCode } from '@/services/ibge/gov';
 

@@ -1,4 +1,4 @@
-import axios from 'axios';
+import axios from '@/lib/http/client';
 import { describe, expect, test } from 'vitest';
 
 describe('/geolocation/v1 (E2E)', () => {

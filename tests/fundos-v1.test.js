@@ -1,4 +1,4 @@
-import axios from 'axios';
+import axios from '@/lib/http/client';
 import { describe, expect, test } from 'vitest';
 
 // Smart service availability check (CVM bloqueia os runners do GH Actions)

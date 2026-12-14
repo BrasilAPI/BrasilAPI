@@ -1,6 +1,7 @@
-import axios from 'axios';
+import httpClient from '@/lib/http/client';
 
 import NotFoundError from '@/errors/NotFoundError';
+import { CACHE_CATEGORY } from '@/lib/http/cache/categories';
 
 const API_BASE_URL = 'https://api.mercadoeditorial.org/api/v1.2';
 const API_SEARCH_URL = `${API_BASE_URL}/book`;
@@ -54,10 +55,11 @@ function parsePrice(currency, price) {
  */
 export default async function searchInMercadoEditorial(isbn) {
   try {
-    const response = await axios.get(API_SEARCH_URL, {
+    const response = await httpClient.get(API_SEARCH_URL, {
       params: { isbn },
       headers: { Accept: 'application/json' },
       timeout: 5000,
+      cache: CACHE_CATEGORY.ISBN,
     });
 
     if (!response.data.books || !response.data.books[0]) {

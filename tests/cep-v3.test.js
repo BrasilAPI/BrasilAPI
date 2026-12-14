@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, test } from 'vitest';
 
-import axios from 'axios';
+import axios from '@/lib/http/client';
 
 // Smart service availability check. OpenCEP pode falhar nos runners, e as
 // coordenadas vêm do Photon (lib/fetchGeocoordinateFromBrazilLocation) — que

@@ -1,4 +1,4 @@
-import axios from 'axios';
+import axios from '@/lib/http/client';
 import { describe, expect, it, beforeEach } from 'vitest';
 
 export const testCorsForRoute = (route) => {

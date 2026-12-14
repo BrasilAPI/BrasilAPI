@@ -1,4 +1,4 @@
-import axios from 'axios';
+import axios from '@/lib/http/client';
 import { describe, expect, test } from 'vitest';
 
 // Smart service availability check using top-level await

@@ -1,5 +1,5 @@
 /* eslint-env es2020 */
-import axios from 'axios';
+import axios from '@/lib/http/client';
 import { beforeAll, describe, expect, test } from 'vitest';
 
 import { testCorsForRoute } from './helpers/cors';

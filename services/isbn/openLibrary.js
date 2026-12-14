@@ -1,6 +1,7 @@
-import axios from 'axios';
+import httpClient from '@/lib/http/client';
 
 import NotFoundError from '@/errors/NotFoundError';
+import { CACHE_CATEGORY } from '@/lib/http/cache/categories';
 
 const API_BASE_URL = 'https://openlibrary.org';
 const API_SEARCH_URL = `${API_BASE_URL}/api/books`;
@@ -55,7 +56,7 @@ export default async function searchInOpenLibrary(isbn) {
   try {
     const bibKey = `ISBN:${isbn}`;
 
-    const response = await axios.get(API_SEARCH_URL, {
+    const response = await httpClient.get(API_SEARCH_URL, {
       params: {
         bibkeys: bibKey,
         jscmd: 'data',
@@ -63,6 +64,7 @@ export default async function searchInOpenLibrary(isbn) {
       },
       headers: { Accept: 'application/json' },
       timeout: 5000,
+      cache: CACHE_CATEGORY.ISBN,
     });
 
     if (Object.keys(response.data).length === 0 || !response.data[bibKey]) {
@@ -71,13 +73,14 @@ export default async function searchInOpenLibrary(isbn) {
 
     const olBook = response.data[bibKey];
 
-    const { data: details } = await axios.get(
+    const { data: details } = await httpClient.get(
       `${API_BASE_URL}/isbn/${isbn}.json`,
       {
         headers: {
           Accept: 'application/json',
         },
         timeout: 5000,
+        cache: CACHE_CATEGORY.ISBN,
       }
     );
 

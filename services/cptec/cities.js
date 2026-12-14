@@ -1,5 +1,6 @@
-import axios from 'axios';
+import httpClient from '@/lib/http/client';
 import { XMLParser } from 'fast-xml-parser';
+import { CACHE_CATEGORY } from '@/lib/http/cache/categories';
 import { CPTEC_URL, STATE_REGION_MAP } from './constants';
 
 const parser = new XMLParser();
@@ -21,9 +22,10 @@ const formatCity = (city) => {
  * @returns {Array}
  */
 export const getAllCitiesData = async () => {
-  const citiesData = await axios.get(`${CPTEC_URL}/listaCidades`, {
-    responseType: 'application/xml',
-    responseEncoding: 'binary',
+  const citiesData = await httpClient.get(`${CPTEC_URL}/listaCidades`, {
+    responseType: 'text',
+    encoding: 'binary',
+    cache: CACHE_CATEGORY.CPTEC,
   });
 
   const parsed = parser.parse(citiesData.data);
@@ -39,10 +41,14 @@ export const getAllCitiesData = async () => {
  * @returns {Array}
  */
 export const getCityData = async (name) => {
-  const citiesData = await axios.get(`${CPTEC_URL}/listaCidades?city=${name}`, {
-    responseType: 'application/xml',
-    responseEncoding: 'binary',
-  });
+  const citiesData = await httpClient.get(
+    `${CPTEC_URL}/listaCidades?city=${name}`,
+    {
+      responseType: 'text',
+      encoding: 'binary',
+      cache: CACHE_CATEGORY.CPTEC,
+    }
+  );
 
   const parsed = parser.parse(citiesData.data);
 
