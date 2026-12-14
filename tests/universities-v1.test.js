@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 
-import axios from 'axios';
+import axios from '@/lib/http/client';
 
 // Smart service availability check (api.universities.com.br pode bloquear os runners)
 let shouldSkipTests = false;

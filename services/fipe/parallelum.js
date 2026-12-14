@@ -1,4 +1,5 @@
-import axios from 'axios';
+import httpClient from '@/lib/http/client';
+import { CACHE_CATEGORY } from '@/lib/http/cache/categories';
 
 const PARALLELUM_URL = 'https://parallelum.com.br/fipe/api/v1';
 
@@ -12,16 +13,18 @@ const TYPE_MAP = {
 // O parallelum espelha a mesma base de dados (dados abertos FIPE) e não
 // tem WAF anti-datacenter. Retorna no mesmo formato do upstream oficial.
 export async function parallelumListMarcas(vehicleType) {
-  const { data } = await axios.get(
-    `${PARALLELUM_URL}/${TYPE_MAP[vehicleType]}/marcas`
+  const { data } = await httpClient.get(
+    `${PARALLELUM_URL}/${TYPE_MAP[vehicleType]}/marcas`,
+    { cache: CACHE_CATEGORY.FIPE }
   );
 
   return data.map((item) => ({ Label: item.nome, Value: item.codigo }));
 }
 
 export async function parallelumListModelos(vehicleType, makerCode) {
-  const { data } = await axios.get(
-    `${PARALLELUM_URL}/${TYPE_MAP[vehicleType]}/marcas/${makerCode}/modelos`
+  const { data } = await httpClient.get(
+    `${PARALLELUM_URL}/${TYPE_MAP[vehicleType]}/marcas/${makerCode}/modelos`,
+    { cache: CACHE_CATEGORY.FIPE }
   );
 
   return {
@@ -33,8 +36,9 @@ export async function parallelumListModelos(vehicleType, makerCode) {
 }
 
 export async function parallelumListAnos(vehicleType, makerCode, modelCode) {
-  const { data } = await axios.get(
-    `${PARALLELUM_URL}/${TYPE_MAP[vehicleType]}/marcas/${makerCode}/modelos/${modelCode}/anos`
+  const { data } = await httpClient.get(
+    `${PARALLELUM_URL}/${TYPE_MAP[vehicleType]}/marcas/${makerCode}/modelos/${modelCode}/anos`,
+    { cache: CACHE_CATEGORY.FIPE }
   );
 
   return data.map((item) => ({ Label: item.nome, Value: item.codigo }));
@@ -46,8 +50,9 @@ export async function parallelumPreco(
   modelCode,
   yearCode
 ) {
-  const { data } = await axios.get(
-    `${PARALLELUM_URL}/${TYPE_MAP[vehicleType]}/marcas/${makerCode}/modelos/${modelCode}/anos/${yearCode}`
+  const { data } = await httpClient.get(
+    `${PARALLELUM_URL}/${TYPE_MAP[vehicleType]}/marcas/${makerCode}/modelos/${modelCode}/anos/${yearCode}`,
+    { cache: CACHE_CATEGORY.FIPE }
   );
 
   return data;

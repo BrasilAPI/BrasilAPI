@@ -1,7 +1,8 @@
-import axios from 'axios';
+import httpClient from '@/lib/http/client';
 import { XMLParser } from 'fast-xml-parser';
 
 import normalizeBrazilianDate from '@/util/normalizeBrazilianDate';
+import { CACHE_CATEGORY } from '@/lib/http/cache/categories';
 import { CPTEC_URL, WIND_SWELL_DIRECTIONS } from './constants';
 
 const parser = new XMLParser();
@@ -10,9 +11,10 @@ export const getSwellData = async (cityCode, days) => {
   const url = `${CPTEC_URL}/cidade/${cityCode}/todos/tempos/ondas.xml`;
 
   try {
-    const swellData = await axios.get(url, {
-      responseType: 'application/xml',
-      responseEncoding: 'binary',
+    const swellData = await httpClient.get(url, {
+      responseType: 'text',
+      encoding: 'binary',
+      cache: CACHE_CATEGORY.CLIMA,
     });
 
     const jsonData = parser.parse(swellData.data);

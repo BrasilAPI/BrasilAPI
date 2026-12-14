@@ -1,7 +1,7 @@
 /* eslint-disable no-console */
 const fs = require('node:fs');
 const path = require('node:path');
-const axios = require('axios');
+const axios = require('./lib/got-http');
 
 const ROOT = path.resolve(__dirname, '..');
 const SNAPSHOT_DIR = path.join(ROOT, 'services', 'hospitais', 'snapshots');

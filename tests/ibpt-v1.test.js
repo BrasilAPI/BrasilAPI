@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 
-import axios from 'axios';
+import axios from '@/lib/http/client';
 
 const validTestArray = expect.arrayContaining([
   expect.objectContaining({

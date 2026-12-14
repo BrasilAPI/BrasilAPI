@@ -1,4 +1,4 @@
-import axios from 'axios';
+import axios from '@/lib/http/client';
 import crypto from 'node:crypto';
 import { describe, expect, test } from 'vitest';
 

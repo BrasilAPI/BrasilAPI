@@ -87,7 +87,7 @@ export default app().get(getDominioById);
 ### Service — `services/{dominio}.js`
 
 ```js
-import axios from 'axios';
+import axios from '@/lib/http/client';
 import NotFoundError from '@/errors/NotFoundError';
 import BadRequestError from '@/errors/BadRequestError';
 
@@ -121,7 +121,7 @@ export async function getDominioData(param) {
 ### Teste — `tests/{dominio}-v1.test.js`
 
 ```js
-import axios from 'axios';
+import axios from '@/lib/http/client';
 import { describe, expect, test } from 'vitest';
 
 describe('dominio v1 (E2E)', () => {

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import axios from 'axios';
+import axios from '@/lib/http/client';
 
 import { testCorsForRoute } from './helpers/cors';
 

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 
-import axios from 'axios';
+import axios from '@/lib/http/client';
 
 // Smart service availability check (IBGE bloqueia os runners do GH Actions)
 let shouldSkipTests = false;

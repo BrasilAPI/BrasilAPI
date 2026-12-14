@@ -1,7 +1,7 @@
 /* eslint-disable no-console */
 const fs = require('fs');
 const path = require('path');
-const axios = require('axios');
+const axios = require('./lib/got-http');
 const Papa = require('papaparse');
 
 const ROOT = path.resolve(__dirname, '..');

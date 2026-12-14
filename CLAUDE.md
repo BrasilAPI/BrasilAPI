@@ -69,7 +69,7 @@ export default app().get(handler);
 
 ```js
 import { describe, test, expect, beforeAll } from 'vitest';
-import axios from 'axios';
+import axios from '@/lib/http/client';
 import { testCorsForRoute } from '../helpers';
 
 describe('domain v1', () => {

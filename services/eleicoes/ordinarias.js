@@ -1,10 +1,12 @@
-import axios from 'axios';
+import httpClient from '@/lib/http/client';
+import { CACHE_CATEGORY } from '@/lib/http/cache/categories';
 import { ELECTIONS_API_URL, ORDINARY_ELECTIONS_URL } from './constants';
 
 export const listOrdinaryElections = async () => {
   try {
-    const response = await axios.get(
-      `${ELECTIONS_API_URL}${ORDINARY_ELECTIONS_URL}`
+    const response = await httpClient.get(
+      `${ELECTIONS_API_URL}${ORDINARY_ELECTIONS_URL}`,
+      { cache: CACHE_CATEGORY.ELEICOES }
     );
 
     return response.data;

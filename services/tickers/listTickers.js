@@ -1,5 +1,6 @@
-import axios from 'axios';
+import httpClient from '@/lib/http/client';
 import { z } from 'zod';
+import { CACHE_CATEGORY } from '@/lib/http/cache/categories';
 
 const URL = 'https://sistemaswebb3-listados.b3.com.br';
 const PAGE_SIZE = 120;
@@ -77,8 +78,9 @@ async function fetchStockTickers({ pageNumber, pageSize, language = 'pt-br' }) {
     JSON.stringify({ language, pageNumber, pageSize })
   ).toString('base64');
 
-  const { data } = await axios.get(
-    `${URL}/listedCompaniesProxy/CompanyCall/GetInitialCompanies/${paramsB64}`
+  const { data } = await httpClient.get(
+    `${URL}/listedCompaniesProxy/CompanyCall/GetInitialCompanies/${paramsB64}`,
+    { cache: CACHE_CATEGORY.B3 }
   );
 
   const parsedResponse = rawResponseStocksSchema.parse(data);
@@ -115,8 +117,9 @@ async function fetchInvestmentFundTickers({
     JSON.stringify({ language, pageNumber, pageSize, typeFund })
   ).toString('base64');
 
-  const { data } = await axios.get(
-    `${URL}/fundsListedProxy/Search/GetListFunds/${paramsB64}`
+  const { data } = await httpClient.get(
+    `${URL}/fundsListedProxy/Search/GetListFunds/${paramsB64}`,
+    { cache: CACHE_CATEGORY.B3 }
   );
 
   const parsedResponse = rawResponseInvestmentFundsSchema.parse(data);
