@@ -34,30 +34,16 @@ Para saber mais, acesse esses links:
 - [Regras do @commitlint/config-conventional](https://github.com/conventional-changelog/commitlint/tree/master/%40commitlint/config-conventional).
 
 ## Documentação dos Endpoints
-Se possível, além do endpoint crie também a documentação para o mesmo, utilizamos uma implementação básica da [OpenAPI 3.0](https://swagger.io/docs/specification/about/) em **json**.
-A fim de facilitar a contribuição e evitar conflitos, modularizamos a documentação dos endpoints, assim temos arquivos mais objetivos e enxutos.
+
+A documentação da BrasilAPI usa [OpenAPI 3.0](https://spec.openapis.org/oas/v3.0.3.html) em JSON. A página `/docs` reúne os arquivos JSON de [`pages/docs/doc`](pages/docs/doc) em uma única especificação.
+
 ### Como criar a documentação
-1- Acesse o diretório [`docs/doc`](pages/docs/doc);
-2- Crie um arquivo json com o nome do módulo que está criando e utilize a estrutura básica da OpenAPI, recomendamos as seguintes seções:
-    - TAGS
-    - paths (obrigatório)
-    - components -> schemas
-    Caso tenha dificuldades com a criação do json, crie uma cópia do arquivo endpoint.json.example com o nome do seu endpoint, remova a extensão `.example` do arquivo, e edite as informações que existem nele para ajustá-lo ao seu módulo.
 
+1. Se o domínio já tem um arquivo JSON em `pages/docs/doc`, adicione a operação a esse arquivo. Para um domínio novo, copie [`endpoint.json.example`](pages/docs/doc/endpoint.json.example) para `pages/docs/doc/<dominio>.json` e adapte o exemplo.
+2. Em `paths`, descreva o método HTTP, os parâmetros, os códigos de resposta e exemplos que correspondam ao comportamento do endpoint. Use o caminho relativo à base `/api`, por exemplo `/cep/v1/{cep}`. Identifique a categoria da operação em `tags`. Defina os modelos de dados reutilizáveis em `components.schemas` e referencie o esquema [`ErrorMessage`](pages/docs/doc/error.json) nas respostas de erro que seguirem esse formato.
+3. Rode `npm run dev` e abra a [documentação local](http://localhost:3000/docs). Confira se a operação aparece na categoria esperada e se os parâmetros, códigos de resposta e exemplos estão corretos.
 
-Para mensagens de erro utilize o schema pré-existente `ErrorMessage`
-**Ex.: **
-
-    "404": {
-         "description": "Todos os serviços de CEP retornaram erro.",
-         "content": {
-             "application/json": {
-                 "schema": {
-                     "$ref": "#/components/schemas/ErrorMessage"
-                 }
-             }
-         }
-     }
+O [Guia de Criação de Endpoints](docs/ENDPOINT_GUIDE.md) inclui um exemplo completo de documentação OpenAPI.
 
 ## Compatibilidade de API
 
