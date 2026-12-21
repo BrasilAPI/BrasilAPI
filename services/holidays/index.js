@@ -1,58 +1,154 @@
 import NotFoundError from '@/errors/NotFoundError';
 
-function getStateHolidays(year, state) {
+/**
+ * Feriados estaduais por UF.
+ *
+ * Cada entrada tem `monthDay` (data fixa, MM-DD) ou `easterOffset` (dias
+ * contados a partir do domingo de Páscoa). `since` indica o primeiro ano em
+ * que o feriado vale. UFs sem feriado estadual em dia útil ficam com lista
+ * vazia.
+ *
+ * Feriados estaduais que coincidem com datas já retornadas como nacionais por
+ * esta API (Sexta-feira Santa, Carnaval e Corpus Christi) não são repetidos
+ * aqui: Paixão de Cristo e Corpus Christi no DF, terça de Carnaval e Corpus
+ * Christi no RJ.
+ *
+ * Fontes completas (norma, link e data da consulta) em
+ * https://github.com/phsa7/feriados-municipais-br/tree/main/data/estados
+ */
+const stateHolidaysMap = {
+  AC: [
+    // Lei Estadual 3.137/2016
+    { monthDay: '01-20', name: 'Dia do Católico', since: 2017 },
+    // Lei Estadual 1.538/2004
+    { monthDay: '01-23', name: 'Dia do Evangélico', since: 2005 },
+    // Lei Estadual 1.411/2001
+    { monthDay: '03-08', name: 'Dia Internacional da Mulher', since: 2002 },
+    // Lei Estadual 14/1964
+    { monthDay: '06-15', name: 'Aniversário do Estado do Acre' },
+    // Lei Estadual 243/1968
+    { monthDay: '09-05', name: 'Dia da Amazônia' },
+    // Lei Estadual 57/1965
+    { monthDay: '11-17', name: 'Tratado de Petrópolis' },
+  ],
+  AL: [
+    // Lei Estadual 5.508/1993
+    { monthDay: '06-24', name: 'São João' },
+    // Lei Estadual 5.509/1993
+    { monthDay: '06-29', name: 'São Pedro' },
+    // Calendário estadual (Decreto 106.093/2025; Portaria JFAL 199/2025)
+    { monthDay: '09-16', name: 'Emancipação Política de Alagoas' },
+  ],
+  AM: [
+    // Lei Promulgada 25/1977
+    {
+      monthDay: '09-05',
+      name: 'Elevação do Amazonas à Categoria de Província',
+    },
+  ],
+  AP: [
+    // Calendário estadual (Portaria SJAP-DIREF 2/2025)
+    { monthDay: '03-19', name: 'Dia de São José, padroeiro do Amapá' },
+    { monthDay: '05-15', name: 'Dia de Cabralzinho' },
+    { monthDay: '09-13', name: 'Criação do Território Federal do Amapá' },
+  ],
+  // Constituição do Estado da Bahia, art. 6º, § 3º
+  BA: [{ monthDay: '07-02', name: 'Independência da Bahia' }],
+  // Constituição do Estado do Ceará (EC 73/2011)
+  CE: [{ monthDay: '03-25', name: 'Data Magna do Ceará', since: 2012 }],
+  // Lei Distrital 963/1995 (calendário oficial do GDF)
+  DF: [{ monthDay: '11-30', name: 'Dia do Evangélico' }],
+  // Decreto Estadual 133-S/2025: oito dias após a Páscoa
+  ES: [{ easterOffset: 8, name: 'Nossa Senhora da Penha' }],
+  // Sem feriado estadual em dia útil
+  GO: [],
+  // Lei Estadual 2.457/1964
+  MA: [
+    {
+      monthDay: '07-28',
+      name: 'Adesão do Maranhão à Independência',
+      since: 1965,
+    },
+  ],
+  // Constituição do Estado de Minas Gerais, art. 256
+  MG: [{ monthDay: '04-21', name: 'Execução de Tiradentes (feriado em MG)' }],
+  // Decreto Estadual "E" 46/2025
+  MS: [{ monthDay: '10-11', name: 'Criação do Estado do Mato Grosso do Sul' }],
+  // Sem feriado estadual em dia útil (20/11 já é nacional)
+  MT: [],
+  // Decreto Estadual 5.122/2025
+  PA: [{ monthDay: '08-15', name: 'Adesão do Pará à Independência' }],
+  // Lei Estadual 10.601/2015
+  PB: [{ monthDay: '08-05', name: 'Fundação da Paraíba' }],
+  // Lei Estadual 16.241/2017
+  PE: [{ monthDay: '03-06', name: 'Revolução Pernambucana', since: 2018 }],
+  // Lei Estadual 176/1937
+  PI: [{ monthDay: '10-19', name: 'Dia do Piauí' }],
+  // Sem feriado estadual em dia útil (19/12 não é feriado)
+  PR: [],
+  // Lei Estadual 5.198/2008 (consolidada na Lei 5.645/2010)
+  RJ: [{ monthDay: '04-23', name: 'Dia de São Jorge', since: 2008 }],
+  // Lei Estadual 8.913/2006
+  RN: [
+    {
+      monthDay: '10-03',
+      name: 'Mártires de Cunhaú e Uruaçu',
+      since: 2007,
+    },
+  ],
+  // Decreto Estadual 31.210/2026
+  RO: [{ monthDay: '01-04', name: 'Criação do Estado de Rondônia' }],
+  // Constituição do Estado de Roraima, art. 9º
+  RR: [{ monthDay: '10-05', name: 'Criação do Estado de Roraima' }],
+  // Decreto Estadual 36.180/1995
+  RS: [{ monthDay: '09-20', name: 'Revolução Farroupilha' }],
+  // Sem feriado estadual em dia útil: a Lei Estadual 18.531/2022 transfere a
+  // Data Magna (11/08) para o domingo seguinte
+  SC: [],
+  // Constituição do Estado de Sergipe, art. 269 (EC 20/2000)
+  SE: [{ monthDay: '07-08', name: 'Emancipação Política de Sergipe' }],
+  // Lei Estadual 9.497/1997
+  SP: [{ monthDay: '07-09', name: 'Revolução Constitucionalista de 1932' }],
+  TO: [
+    // Lei Estadual 4.509/2024
+    { monthDay: '08-15', name: 'Dia do Senhor do Bonfim', since: 2025 },
+    // Lei Estadual 627/1993
+    {
+      monthDay: '09-08',
+      name: 'Nossa Senhora da Natividade, padroeira do Tocantins',
+    },
+    // Lei Estadual 98/1989
+    { monthDay: '10-05', name: 'Criação do Estado do Tocantins' },
+  ],
+};
+
+function addDays(dateString, days) {
+  const date = new Date(`${dateString}T12:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().substr(0, 10);
+}
+
+function getStateHolidays(year, state, easterDate) {
   if (!state) {
     return [];
   }
-  // Mapa simples de feriados estaduais por UF
-  const stateHolidaysMap = {
-    AC: [{ monthDay: '01-23', name: 'Dia do Evangélico' }],
-    AL: [{ monthDay: '06-24', name: 'São João' }],
-    AM: [
-      {
-        monthDay: '09-05',
-        name: 'Elevação do Amazonas à Categoria de Província',
-      },
-    ],
-    AP: [{ monthDay: '09-13', name: 'Criação do Território Federal do Amapá' }],
-    BA: [{ monthDay: '07-02', name: 'Independência da Bahia' }],
-    CE: [{ monthDay: '03-19', name: 'Dia de São José (Padroeiro do Ceará)' }],
-    DF: [{ monthDay: '04-21', name: 'Aniversário de Brasília' }],
-    ES: [{ monthDay: '10-28', name: 'Dia do Servidor Público' }],
-    GO: [{ monthDay: '07-26', name: 'Fundação da Cidade de Goiás' }],
-    MA: [{ monthDay: '07-28', name: 'Adesão do Maranhão à Independência' }],
-    MG: [{ monthDay: '04-21', name: 'Execução de Tiradentes (feriado em MG)' }],
-    MS: [
-      { monthDay: '10-11', name: 'Criação do Estado do Mato Grosso do Sul' },
-    ],
-    MT: [{ monthDay: '11-29', name: 'Consciência Negra (feriado estadual)' }],
-    PA: [{ monthDay: '08-15', name: 'Adesão do Pará à Independência' }],
-    PB: [{ monthDay: '08-05', name: 'Fundação da Paraíba' }],
-    PE: [{ monthDay: '03-06', name: 'Revolução Pernambucana' }],
-    PI: [{ monthDay: '10-19', name: 'Dia do Piauí' }],
-    PR: [{ monthDay: '12-19', name: 'Emancipação Política do Paraná' }],
-    RJ: [{ monthDay: '01-20', name: 'São Sebastião (padroeiro do RJ)' }],
-    RN: [{ monthDay: '10-03', name: 'Mártires de Cunhaú e Uruaçu' }],
-    RO: [{ monthDay: '01-04', name: 'Criação do Estado de Rondônia' }],
-    RR: [{ monthDay: '10-05', name: 'Criação do Estado de Roraima' }],
-    RS: [{ monthDay: '09-20', name: 'Revolução Farroupilha' }],
-    SC: [{ monthDay: '08-11', name: 'Dia do Estado de Santa Catarina' }],
-    SE: [{ monthDay: '07-08', name: 'Emancipação Política de Sergipe' }],
-    SP: [{ monthDay: '01-25', name: 'Aniversário da Cidade de São Paulo' }],
-    TO: [{ monthDay: '01-01', name: 'Instalação do Estado do Tocantins' }],
-  };
 
   const definition = stateHolidaysMap[state];
 
   if (!definition) {
     throw new Error('Estado inválido');
   }
-  return definition.map((holiday) => ({
-    date: `${year}-${holiday.monthDay}`,
-    name: holiday.name,
-    type: 'state',
-    state,
-  }));
+  return definition
+    .filter((holiday) => !holiday.since || year >= holiday.since)
+    .map((holiday) => ({
+      date:
+        holiday.easterOffset === undefined
+          ? `${year}-${holiday.monthDay}`
+          : addDays(easterDate, holiday.easterOffset),
+      name: holiday.name,
+      type: 'state',
+      state,
+    }));
 }
 
 /**
@@ -232,7 +328,8 @@ function sortByDate(holidays) {
 export default function getHolidays(year, state) {
   const easterHolidays = getEasterHolidays(year);
   const nationalHolidays = getNationalHolidays(year);
-  const stateHolidays = getStateHolidays(year, state);
+  const easterDate = easterHolidays.find((h) => h.name === 'Páscoa').date;
+  const stateHolidays = getStateHolidays(year, state, easterDate);
 
   return sortByDate([...easterHolidays, ...nationalHolidays, ...stateHolidays]);
 }

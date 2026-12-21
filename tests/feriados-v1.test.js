@@ -192,8 +192,8 @@ describe('/feriados/v1 (E2E)', () => {
     expect(stateHolidays.length).toBeGreaterThan(0);
     expect(stateHolidays.every((h) => h.state === 'SP')).toBe(true);
     expect(stateHolidays[0]).toMatchObject({
-      date: '2026-01-25',
-      name: 'Aniversário da Cidade de São Paulo',
+      date: '2026-07-09',
+      name: 'Revolução Constitucionalista de 1932',
       type: 'state',
       state: 'SP',
     });
