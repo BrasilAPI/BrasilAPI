@@ -100,6 +100,72 @@
           }
         }
       }
+    },
+    "/cambio/v1/cotacao/{moeda}/{data}/{valor}": {
+      "get": {
+        "tags": [
+          "CAMBIO"
+        ],
+        "summary": "Converte um valor em moeda estrangeira para Reais, em uma data específica",
+        "description": "Converte o `valor`, informado na moeda estrangeira, para Reais (BRL) usando o boletim de **fechamento PTAX** do Banco Central da data pedida. Devolve o valor convertido pela cotação de compra e pela de venda, arredondado em 2 casas decimais (arredondamento comercial: meio centavo sobe). O `valor` aceita até 8 casas decimais e 15 dígitos significativos. Se o dia não tiver boletim de fechamento, usa o último dia útil que tiver. **OBS: Para finais de semana e feriados, a data retornada será o último dia útil disponível, como em `/cambio/v1/cotacao/{moeda}/{data}`.** Não é possível consultar o dia de hoje.",
+        "parameters": [
+          {
+            "name": "moeda",
+            "description": "A moeda de origem (AUD, CAD, CHF, DKK, EUR, GBP, JPY, NOK, SEK, USD). Para maiores informações, consulte: <a href=\"#tag/CAMBIO/paths/~1cambio~1v1~1moedas/get\">/cambio/v1/moedas</a>",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "data",
+            "description": "A data desejada, o formato deve ser: YYYY-MM-DD. Os dados só estão disponíveis a partir de 28/11/1984.",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "valor",
+            "description": "Valor na moeda estrangeira, número maior que zero com ponto como separador decimal (até 8 casas), ex.: 100 ou 100.50.",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "100.50"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CambioConversaoRetorno"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Valor inválido, utilize um número positivo com ponto decimal, ex.: 100.50",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorMessage"
+                },
+                "example": {
+                  "name": "BadRequestError",
+                  "message": "Valor inválido, utilize um número positivo com ponto decimal, ex.: 100.50",
+                  "type": "format_error"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -255,6 +321,70 @@
           "cotacao_venda": 5.7708,
           "data_hora_cotacao": "2025-02-13 10:04:26.424",
           "tipo_boletim": "ABERTURA"
+        }
+      },
+      "CambioConversaoRetorno": {
+        "title": "Conversão de câmbio",
+        "required": [
+          "moeda",
+          "data",
+          "valor",
+          "tipo_boletim",
+          "cotacao_compra",
+          "cotacao_venda",
+          "valor_convertido_compra",
+          "valor_convertido_venda"
+        ],
+        "type": "object",
+        "properties": {
+          "moeda": {
+            "type": "string",
+            "description": "Moeda de origem do valor."
+          },
+          "data": {
+            "type": "string",
+            "format": "date",
+            "description": "Data do boletim usado, no formato YYYY-MM-DD. **OBS: Para finais de semana e feriados, será o último dia útil disponível.**"
+          },
+          "valor": {
+            "type": "number",
+            "description": "Valor informado, na moeda de origem."
+          },
+          "tipo_boletim": {
+            "type": "string",
+            "description": "Boletim usado na conversão. Sempre FECHAMENTO PTAX."
+          },
+          "data_hora_cotacao": {
+            "type": "string",
+            "description": "Data e hora do boletim."
+          },
+          "cotacao_compra": {
+            "type": "number",
+            "description": "Cotação de compra, em Reais por unidade da moeda."
+          },
+          "cotacao_venda": {
+            "type": "number",
+            "description": "Cotação de venda, em Reais por unidade da moeda."
+          },
+          "valor_convertido_compra": {
+            "type": "number",
+            "description": "Valor em Reais pela cotação de compra, com 2 casas decimais."
+          },
+          "valor_convertido_venda": {
+            "type": "number",
+            "description": "Valor em Reais pela cotação de venda, com 2 casas decimais."
+          }
+        },
+        "example": {
+          "moeda": "USD",
+          "data": "2023-06-27",
+          "valor": 100,
+          "tipo_boletim": "FECHAMENTO PTAX",
+          "data_hora_cotacao": "2023-06-27 13:05:03.712",
+          "cotacao_compra": 4.7897,
+          "cotacao_venda": 4.7903,
+          "valor_convertido_compra": 478.97,
+          "valor_convertido_venda": 479.03
         }
       }
     }
