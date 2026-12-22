@@ -43,7 +43,12 @@ export const parseAmount = (raw) => {
 };
 
 // Texto decimal com 8 casas -> inteiro escalado (valor * 1e8).
-const scaled = (number) => BigInt(number.toFixed(8).replace('.', ''));
+// Aceita o texto do path (preferido, exato) ou um número.
+const scaled = (value) => {
+  const text = typeof value === 'string' ? value : value.toFixed(8);
+  const [int, frac = ''] = text.split('.');
+  return BigInt(int + frac.padEnd(8, '0'));
+};
 
 /**
  * Valor x cotação com aritmética inteira (sem erro de ponto flutuante),

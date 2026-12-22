@@ -97,7 +97,7 @@ const Action = async (request, response) => {
       });
     }
 
-    const found = await findClosingQuote(date, coin, amount);
+    const found = await findClosingQuote(date, coin, String(valor));
 
     if (!found) {
       throw new BadRequestError({

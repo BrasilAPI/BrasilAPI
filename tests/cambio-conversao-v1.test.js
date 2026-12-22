@@ -41,6 +41,14 @@ describe('Cambio conversão (unidade)', () => {
     expect(convertToBrl(0.00000001, quotes).valor_convertido_compra).toBe(0);
   });
 
+  test('convertToBrl é exato com valor grande em texto', () => {
+    const quotes = [{ ...closing, cotacao_compra: 6.25, cotacao_venda: 6.25 }];
+
+    expect(
+      convertToBrl('31794534594.2040', quotes).valor_convertido_compra
+    ).toBe(198715841213.78);
+  });
+
   test('convertToBrl devolve null quando não há fechamento', () => {
     expect(
       convertToBrl(100, [{ ...closing, tipo_boletim: 'ABERTURA' }])
