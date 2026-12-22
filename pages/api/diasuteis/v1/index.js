@@ -1,7 +1,21 @@
 import app from '@/app';
+import BadRequestError from '@/errors/BadRequestError';
 import BaseError from '@/errors/BaseError';
 import InternalError from '@/errors/InternalError';
+import { validateDateComponents } from '@/services/date';
 import getHolidays from '@/services/holidays';
+
+const validarData = (parametro, valor) => {
+  const validacao = validateDateComponents(String(valor));
+
+  if (!validacao.isValid) {
+    throw new BadRequestError({
+      message: `${parametro}: ${validacao.error}`,
+      type: validacao.errorType,
+      name: validacao.errorName,
+    });
+  }
+};
 
 const diasUteisHandler = (request, response) => {
   const {
@@ -19,6 +33,9 @@ const diasUteisHandler = (request, response) => {
         type: 'DATE_PARAM_MISSING',
       });
     }
+
+    validarData('dataInicial', dataInicial);
+    validarData('dataFinal', dataFinal);
 
     const inicio = new Date(dataInicial);
     const fim = new Date(dataFinal);
