@@ -15,6 +15,32 @@ describe('/diasuteis/v1 (E2E)', () => {
     }
   });
 
+  test.each([
+    [
+      'dataInicial',
+      '03/08/2026',
+      '2026-08-07',
+      'DATE_FORMAT_INCORRECT_PATTERN',
+    ],
+    ['dataFinal', '2026-08-03', '07/08/2026', 'DATE_FORMAT_INCORRECT_PATTERN'],
+    ['dataInicial', 'abc', '2026-08-07', 'DATE_FORMAT_INCORRECT_PATTERN'],
+    ['dataInicial', '2026-02-30', '2026-03-05', 'INVALID_DAY_VALUE'],
+    ['dataFinal', '2026-08-03', '2026-13-01', 'INVALID_MONTH_VALUE'],
+  ])(
+    '%s inválida (%s a %s): erro 400',
+    async (parametro, dataInicial, dataFinal, name) => {
+      const { status, data } = await axios.get(
+        `${global.SERVER_URL}/api/diasuteis/v1`,
+        { params: { dataInicial, dataFinal }, validateStatus: () => true }
+      );
+
+      expect(status).toBe(400);
+      expect(data.name).toBe(name);
+      expect(data.type).toBe('format_error');
+      expect(data.message).toContain(parametro);
+    }
+  );
+
   test('Agosto 2026 (dias úteis de segunda a sexta)', async () => {
     const requestUrl =
       `${global.SERVER_URL}/api/diasuteis/v1` +
