@@ -28,6 +28,19 @@ describe('Cambio conversão (unidade)', () => {
     });
   });
 
+  test('convertToBrl arredonda meio centavo para cima (sem erro de float)', () => {
+    const quotes = [
+      { ...closing, cotacao_compra: 5.1235, cotacao_venda: 4.7897 },
+    ];
+
+    expect(convertToBrl(10, quotes)).toMatchObject({
+      valor_convertido_compra: 51.24,
+      valor_convertido_venda: 47.9,
+    });
+    expect(convertToBrl(50, quotes).valor_convertido_venda).toBe(239.49);
+    expect(convertToBrl(0.00000001, quotes).valor_convertido_compra).toBe(0);
+  });
+
   test('convertToBrl devolve null quando não há fechamento', () => {
     expect(
       convertToBrl(100, [{ ...closing, tipo_boletim: 'ABERTURA' }])
@@ -39,6 +52,13 @@ describe('Cambio conversão (unidade)', () => {
     expect(parseAmount('100')).toBe(100);
     expect(parseAmount('100.5')).toBe(100.5);
     expect(parseAmount('0.01')).toBe(0.01);
+  });
+
+  test('parseAmount rejeita mais de 15 dígitos significativos', () => {
+    expect(() => parseAmount('123456789012.12345678')).toThrow(
+      'dígitos significativos'
+    );
+    expect(parseAmount('123456789012.123')).toBe(123456789012.123);
   });
 
   test.each(['0', '0.00', '-5', '1,5', 'abc', '', '1e3', '1.123456789'])(

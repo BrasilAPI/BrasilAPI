@@ -1,7 +1,9 @@
+/* global BigInt */
 import BadRequestError from '@/errors/BadRequestError';
 
 export const CLOSING_BULLETIN = 'FECHAMENTO PTAX';
 export const MAX_AMOUNT = 1_000_000_000_000;
+const MAX_SIGNIFICANT_DIGITS = 15;
 
 /**
  * Converte o texto do path em número. Aceita apenas dígitos com ponto
@@ -12,6 +14,16 @@ export const parseAmount = (raw) => {
     throw new BadRequestError({
       message:
         'Valor inválido, utilize um número positivo com ponto decimal, ex.: 100.50',
+      type: 'format_error',
+      name: 'INVALID_AMOUNT_VALUE',
+    });
+  }
+
+  const significantDigits = String(raw).replace('.', '').replace(/^0+/, '');
+
+  if (significantDigits.length > MAX_SIGNIFICANT_DIGITS) {
+    throw new BadRequestError({
+      message: `Valor inválido, utilize no máximo ${MAX_SIGNIFICANT_DIGITS} dígitos significativos`,
       type: 'format_error',
       name: 'INVALID_AMOUNT_VALUE',
     });
@@ -30,7 +42,18 @@ export const parseAmount = (raw) => {
   return amount;
 };
 
-const toReais = (amount, rate) => Number((amount * rate).toFixed(2));
+// Texto decimal com 8 casas -> inteiro escalado (valor * 1e8).
+const scaled = (number) => BigInt(number.toFixed(8).replace('.', ''));
+
+/**
+ * Valor x cotação com aritmética inteira (sem erro de ponto flutuante),
+ * arredondado para centavos com arredondamento comercial (meio para cima).
+ */
+const toReais = (amount, rate) => {
+  const product = scaled(amount) * scaled(rate); // escala 1e16
+  const cents = (product + 5n * 10n ** 13n) / 10n ** 14n;
+  return Number(cents) / 100;
+};
 
 /**
  * Escolhe o boletim de fechamento PTAX da lista de cotações do dia e

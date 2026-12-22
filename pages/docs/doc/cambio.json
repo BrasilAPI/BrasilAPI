@@ -107,7 +107,7 @@
           "CAMBIO"
         ],
         "summary": "Converte um valor em moeda estrangeira para Reais, em uma data específica",
-        "description": "Converte o `valor`, informado na moeda estrangeira, para Reais (BRL) usando o boletim de **fechamento PTAX** do Banco Central da data pedida. Devolve o valor convertido pela cotação de compra e pela de venda, arredondado em 2 casas decimais. **OBS: Para finais de semana e feriados, a data retornada será o último dia útil disponível, como em `/cambio/v1/cotacao/{moeda}/{data}`.** Não é possível consultar o dia de hoje.",
+        "description": "Converte o `valor`, informado na moeda estrangeira, para Reais (BRL) usando o boletim de **fechamento PTAX** do Banco Central da data pedida. Devolve o valor convertido pela cotação de compra e pela de venda, arredondado em 2 casas decimais (arredondamento comercial: meio centavo sobe). O `valor` aceita até 8 casas decimais e 15 dígitos significativos. Se o dia não tiver boletim de fechamento, usa o último dia útil que tiver. **OBS: Para finais de semana e feriados, a data retornada será o último dia útil disponível, como em `/cambio/v1/cotacao/{moeda}/{data}`.** Não é possível consultar o dia de hoje.",
         "parameters": [
           {
             "name": "moeda",
