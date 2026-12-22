@@ -8,8 +8,8 @@ describe('getHolidays com UF (fix rota feriados)', () => {
     expect(state.length).toBeGreaterThan(0);
     expect(state.every((h) => h.state === 'SP')).toBe(true);
     expect(state[0]).toEqual({
-      date: '2026-01-25',
-      name: 'Aniversário da Cidade de São Paulo',
+      date: '2026-07-09',
+      name: 'Revolução Constitucionalista de 1932',
       type: 'state',
       state: 'SP',
     });

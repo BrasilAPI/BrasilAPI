@@ -28,7 +28,7 @@
                     },
                     {
                         "name": "uf",
-                        "description": "Sigla da UF (opcional) para incluir os feriados estaduais. Ex: SP, RJ, MG.",
+                        "description": "Sigla da UF (opcional) para incluir os feriados estaduais, com as datas definidas em lei estadual. Ex: SP, RJ, MG. GO, MT, PR e SC não têm feriado estadual em dia útil e retornam só os nacionais.",
                         "in": "query",
                         "required": false,
                         "schema": {
