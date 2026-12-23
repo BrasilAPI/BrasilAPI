@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/Users/cora/git/BrasilAPI/.claude/hooks/pre-merge-check.sh"
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/pre-merge-check.sh"
           }
         ]
       }
