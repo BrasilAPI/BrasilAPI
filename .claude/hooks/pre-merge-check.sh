@@ -33,7 +33,7 @@ fi
 # Extrai o número do PR para dar uma mensagem útil
 pr_num=$(echo "$command" | grep -oE '\b[0-9]{2,4}\b' | head -1)
 
-cat <<EOF
+cat >&2 <<EOF
 
 ⛔ gh pr merge direto interceptado.
 
