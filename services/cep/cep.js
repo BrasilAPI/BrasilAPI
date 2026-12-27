@@ -35,10 +35,11 @@ function getStateIbgeCode(uf) {
   return code ? String(code) : null;
 }
 
-async function fetchOpenCep(cep) {
-  const { data } = await axios.get(`https://opencep.com/v1/${cep}`, {
-    timeout: DEFAULT_TIMEOUT,
-  });
+function parseOpenCepAddress(data) {
+  // O update.opencep.com responde 200 com { error: true } para CEP inexistente
+  if (!data?.cep) {
+    throw new Error('CEP não encontrado na base do OpenCEP.');
+  }
 
   return {
     cep: onlyDigits(data.cep),
@@ -54,11 +55,22 @@ async function fetchOpenCep(cep) {
   };
 }
 
-async function updateOpenCep(cep) {
+async function fetchOpenCep(cep) {
+  const { data } = await axios.get(`https://opencep.com/v1/${cep}`, {
+    timeout: DEFAULT_TIMEOUT,
+  });
+
+  return parseOpenCepAddress(data);
+}
+
+// Pede ao OpenCEP para cadastrar o CEP e aproveita o endereço que ele devolve
+async function fetchUpdatedOpenCep(cep) {
   try {
-    await axios.get(`https://update.opencep.com/${cep}`, {
+    const { data } = await axios.get(`https://update.opencep.com/${cep}`, {
       timeout: DEFAULT_TIMEOUT,
     });
+
+    return parseOpenCepAddress(data);
   } catch (error) {
     // Log the error for debugging
     // eslint-disable-next-line no-console
@@ -68,6 +80,8 @@ async function updateOpenCep(cep) {
       code: error.code,
       status: error.response?.status,
     });
+
+    throw error;
   }
 }
 
@@ -79,6 +93,34 @@ class CepPromiseError extends Error {
     this.message = message;
     this.type = type;
     this.errors = errors;
+  }
+}
+
+async function fetchCepPromise(cep) {
+  const data = await cepPromise(cep, {
+    providers,
+    timeout: 5000,
+  });
+
+  return {
+    ...data,
+    ibge: {
+      city: null,
+      state: getStateIbgeCode(data.state),
+    },
+  };
+}
+
+// As consultas rodam em paralelo para caber no maxDuration da função (10s):
+// em sequência, os timeouts somariam 11s (3s + 5s + 3s).
+async function fetchFromFallbacks(cep) {
+  const cepPromiseRequest = fetchCepPromise(cep);
+
+  try {
+    return await Promise.any([cepPromiseRequest, fetchUpdatedOpenCep(cep)]);
+  } catch {
+    // Todos falharam: mantém o contrato de erro atual, que é o do cep-promise
+    return cepPromiseRequest;
   }
 }
 
@@ -98,22 +140,9 @@ export async function fetchCep(cep) {
     });
   }
 
-  const fetchCepPromise = () =>
-    cepPromise(cleanCep, {
-      providers,
-      timeout: 5000,
-    });
-
-  return fetchOpenCep(cleanCep).catch(() =>
-    fetchCepPromise().then((data) => {
-      updateOpenCep(cleanCep);
-      return {
-        ...data,
-        ibge: {
-          city: null,
-          state: getStateIbgeCode(data.state),
-        },
-      };
-    })
-  );
+  try {
+    return await fetchOpenCep(cleanCep);
+  } catch {
+    return fetchFromFallbacks(cleanCep);
+  }
 }
