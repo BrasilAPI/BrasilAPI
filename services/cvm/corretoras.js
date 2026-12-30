@@ -1,6 +1,8 @@
 import AdmZip from 'adm-zip';
 import axios from 'axios';
 
+import normalizeCnpj from '@/util/normalizeCnpj';
+
 const LINE_BREAK = '\r\n';
 
 async function requestCvmFile() {
@@ -60,7 +62,7 @@ function getIntermediatorsFromZip(data) {
           ,
           email, // Email
         ]) => ({
-          cnpj: cnpj.replace(/\D/gim, ''),
+          cnpj: normalizeCnpj(cnpj),
           type,
           nome_social: socialName ? socialName.trim() : '',
           nome_comercial: commercialName ? commercialName.trim() : '',

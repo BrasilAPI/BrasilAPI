@@ -3,12 +3,13 @@ import app from '@/app';
 import BaseError from '@/errors/BaseError';
 import NotFoundError from '@/errors/NotFoundError';
 import InternalError from '@/errors/InternalError';
+import normalizeCnpj from '@/util/normalizeCnpj';
 
 import { getExchangesData } from '../../../../../services/cvm/corretoras';
 
 const action = async (request, response) => {
   try {
-    const exchangeCode = request.query.cnpj.replace(/\D/gim, '');
+    const exchangeCode = normalizeCnpj(request.query.cnpj);
 
     const allExchangesData = await getExchangesData();
 
