@@ -48,11 +48,12 @@
         "parameters": [
           {
             "name": "cnpj",
-            "description": "O Cadastro Nacional da Pessoa Jurídica é um número único que identifica uma pessoa jurídica e outros tipos de arranjo jurídico sem personalidade jurídica junto à Receita Federal.\n",
+            "description": "O Cadastro Nacional da Pessoa Jurídica é um número único que identifica uma pessoa jurídica e outros tipos de arranjo jurídico sem personalidade jurídica junto à Receita Federal. Deve conter 14 caracteres: 12 alfanuméricos (dígitos e letras de A a Z) e 2 dígitos verificadores, com ou sem formatação (pontos, barra e hífen).\n",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "example": "02332886000104"
             }
           }
         ],
