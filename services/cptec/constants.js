@@ -109,4 +109,12 @@ export const WIND_SWELL_DIRECTIONS = {
   OSO: 'Oés-sudoeste',
   ONO: 'Oés-noroeste',
   NNO: 'Nor-noroeste',
+
+  // Siglas em inglês, usadas pelo CPTEC (W de West)
+  NW: 'Noroeste',
+  SW: 'Sudoeste',
+  SSW: 'Sul-sudoeste',
+  WSW: 'Oés-sudoeste',
+  WNW: 'Oés-noroeste',
+  NNW: 'Nor-noroeste',
 };
